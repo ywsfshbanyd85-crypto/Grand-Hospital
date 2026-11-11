@@ -1,8 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:grand_hospital_app/modules/color.dart';
-
-// استدعاء الصفحات التي يتم الانتقال إليها من الصفحة الرئيسية
 import 'medical_specialties.dart';
 import 'doctors_list_1.dart'; 
 import 'doctors_list_2.dart'; 
