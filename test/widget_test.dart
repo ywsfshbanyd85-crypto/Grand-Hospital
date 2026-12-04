@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:grand_hospital_app/main.dart';
 
+// اختبار مبدئي للتأكد من بناء ويدجت التطبيق بشكل سليم
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
