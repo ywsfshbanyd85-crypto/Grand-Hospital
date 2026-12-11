@@ -12,6 +12,7 @@ import 'package:grand_hospital_app/modules/screens/my%20appointments/my_appointm
 
 // الكلاس ده مسؤول عن صفحة تأكيد الحجز الموحدة (سواء حجز دكتور أو خدمة طبية)
 class BookingSuccessScreen extends StatefulWidget {
+  // بيانات الدكتور والخدمة والتاريخ والوقت اللي جايين من صفحة اختيار الموعد
   final DoctorModel? doctor;
   final String? specialtyName;
   final ServiceModel? service;
@@ -19,6 +20,7 @@ class BookingSuccessScreen extends StatefulWidget {
   final String bookedDate;
   final String bookedTime;
 
+  // Constructor بيستقبل بيانات الحجز، و assert بتتأكد إننا باعتين دكتور أو خدمة على الأقل
   const BookingSuccessScreen({
     super.key,
     this.doctor,
@@ -163,7 +165,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
             .select('appointment_id')
             .single();
 
-        // حفظ تفاصيل حجز الخدمة في الجدول الوسيط service_details حسب الـ ERD
+        // حفظ تفاصيل حجز الخدمة في الجدول الوسيط service_details   
         await supabase.from('service_details').insert({
           'appointment_id': appointmentRow['appointment_id'],
           'service_id': widget.service!.serviceId,

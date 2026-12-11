@@ -184,15 +184,16 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
                   );
                 }
 
-                // فلترة قائمة الدكاترة حسب الاسم اللي المستخدم كتبه في البحث
+                // فلترة قائمة الدكاترة حسب الاسم بالعربي والإنجليزي
                 final allDoctors = snapshot.data ?? [];
                 final doctors = _searchQuery.isEmpty
                     ? allDoctors
                     : allDoctors
                         .where(
-                          (d) => d.fullName
-                              .toLowerCase()
-                              .contains(_searchQuery.toLowerCase()),
+                          (d) => HospitalCatalog.matchesSearch(
+                            _searchQuery,
+                            [d.fullName, widget.specialty.specialtyName],
+                          ),
                         )
                         .toList();
 

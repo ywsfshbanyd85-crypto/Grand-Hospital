@@ -24,11 +24,13 @@ class HomeScreen extends StatefulWidget {
 
 // الكلاس ده مسؤول عن إدارة حالة الصفحة الرئيسية
 class _HomeScreenState extends State<HomeScreen> {
-  // متغيرات الحالة (رقم التاب واسم المستخدم)
+  // متغيرات الحالة (رقم التاب واسم المستخدم وبيانات البحث من Supabase)
   int _currentIndex = 0;
   String _userName = '';
   List<SpecialtyModel> _specialties = const [];
   DoctorModel? _featuredDoctor;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   // أول ما الصفحة تفتح بنجهز اسم المستخدم أو نجيبه من الذاكرة
   @override
@@ -41,15 +43,22 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadHomeData();
   }
 
-  // جلب التخصصات والدكتور المميز من Supabase
+  // تنظيف متحكم البحث لما الصفحة تتقفل
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // جلب التخصصات والدكتور المميز من Supabase عشان الصفحة والبحث يشتغلوا بيهم
   Future<void> _loadHomeData() async {
     try {
       final specs = await HospitalCatalog.fetchSpecialties();
-      final doc = await HospitalCatalog.fetchDoctorById(1);
+      final featured = await HospitalCatalog.fetchDoctorById(1);
       if (mounted) {
         setState(() {
           _specialties = specs;
-          _featuredDoctor = doc;
+          _featuredDoctor = featured;
         });
       }
     } catch (_) {}
@@ -171,6 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
+                    // لو المستخدم قفل الإشعارات من الإعدادات بنعرض تنبيه وزرار يوديه لصفحة الإعدادات يفتحها
                     if (!isEnabled)
                       Container(
                         margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -237,6 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     Divider(height: 1, color: AppColors.border),
+                    // Expanded بتعرض إما رسالة "مفيش إشعارات" لو القائمة فاضية أو قائمة الإشعارات في ListView
                     Expanded(
                       child: items.isEmpty
                           ? Center(
@@ -271,6 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 final item = items[index];
                                 return InkWell(
                                   borderRadius: BorderRadius.circular(14),
+                                  // لما يضغط على الإشعار بنعلمه إنه اتقرأ ونقفل القائمة ونوديه لصفحة مواعيدي
                                   onTap: () {
                                     notificationService.markAsRead(item.id);
                                     Navigator.pop(sheetContext);
@@ -522,14 +534,26 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
               TextField(
+                controller: _searchController,
+                onChanged: (value) =>
+                    setState(() => _searchQuery = value.trim()),
                 style: TextStyle(color: AppColors.darkText),
                 decoration: InputDecoration(
-                  hintText: context.tr('Search doctors, specialties, services'),
+                  hintText: context.tr('Search specialties'),
                   hintStyle: TextStyle(color: AppColors.greyText),
                   prefixIcon: Icon(
                     Icons.search,
                     color: AppColors.greyText,
                   ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: Icon(Icons.close, color: AppColors.greyText),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
                   filled: true,
                   fillColor: AppColors.searchBackground,
                   border: OutlineInputBorder(
@@ -539,6 +563,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+
+              // لو المستخدم كتب كلمة بحث بنعرض النتائج المطابقة، ولو فاضي بنعرض الصفحة الرئيسية العادية
+              if (_searchQuery.isNotEmpty)
+                _buildSearchResults(context)
+              else ...[
 
               // --- سلايدر الصور ---
               _buildSectionHeader(
@@ -741,6 +770,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              ],
             ],
           ),
         ),
@@ -840,6 +870,115 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // هنا بنعرض نتائج البحث في الهوم (التخصصات الطبية فقط) سواء المستخدم بحث بالعربي أو الإنجليزي
+  Widget _buildSearchResults(BuildContext context) {
+    // بنفلتر التخصصات الطبية اللي اسمها أو وصفها بيطابق كلمة البحث
+    final matchedSpecialties = _specialties
+        .where(
+          (s) => HospitalCatalog.matchesSearch(
+            _searchQuery,
+            [s.specialtyName, s.description],
+          ),
+        )
+        .toList();
+
+    // لو مفيش أي تخصص طلع في البحث، بنعرض للمستخدم رسالة إنه مفيش نتائج
+    if (matchedSpecialties.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Center(
+          child: Text(
+            context.tr('No results found'),
+            style: TextStyle(fontSize: 15, color: AppColors.greyText),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // لو فيه تخصصات مطابقة بنعرض قسم التخصصات، ولما يضغط على تخصص بننقله لقائمة دكاترته
+        if (matchedSpecialties.isNotEmpty) ...[
+          Text(
+            context.tr('Specialties'),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.darkText,
+            ),
+          ),
+          const SizedBox(height: 10),
+          // حلقة تكرار بتمر على كل تخصص طلع في البحث وبتعرض له كارت قابل للضغط
+          for (final spec in matchedSpecialties) ...[
+            // InkWell بتخلي الكارت يتضغط عليه وتنقل المستخدم لقائمة الدكاترة الخاصة بالتخصص ده
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DoctorsListScreen(specialty: spec),
+                  ),
+                );
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
+                ),
+                // Row بترتب أيقونة التخصص واسمه ووصفه وسهم الدخول جنب بعض بالعرض
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBackground,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(spec.icon, color: AppColors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    // Expanded بتخلي اسم التخصص ووصفه ياخدوا باقي العرض المتاح في الكارت
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.tr(spec.specialtyName),
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkText,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            context.tr(spec.description),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.greyText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(context.forwardChevronIcon, color: AppColors.greyText),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 10),
+        ],
+      ],
     );
   }
 
@@ -943,6 +1082,7 @@ class _ImageSliderWithIndicatorState extends State<ImageSliderWithIndicator> {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // PageView بتسمح للمستخدم يقلب بين صور البانر بالعرض، وonPageChanged بتحدث رقم الصورة الحالية
         SizedBox(
           height: 180,
           child: PageView(
@@ -965,6 +1105,7 @@ class _ImageSliderWithIndicatorState extends State<ImageSliderWithIndicator> {
           ),
         ),
         const SizedBox(height: 10),
+        // النقط اللي تحت السلايدر: النقطة الخاصة بالصورة المفتوحة بتطول وتتلون بالأزرق بفضل AnimatedContainer
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(2, (index) {

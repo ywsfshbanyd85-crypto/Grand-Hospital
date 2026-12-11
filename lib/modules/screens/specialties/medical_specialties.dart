@@ -136,15 +136,16 @@ class _MedicalSpecialtiesScreenState extends State<MedicalSpecialtiesScreen> {
                     );
                   }
 
-                  // فلترة التخصصات حسب الاسم اللي المستخدم كتبه في البحث
+                  // فلترة التخصصات حسب الاسم أو الوصف بالعربي والإنجليزي
                   final allSpecialties = snapshot.data ?? [];
                   final specialties = _searchQuery.isEmpty
                       ? allSpecialties
                       : allSpecialties
                           .where(
-                            (s) => s.specialtyName
-                                .toLowerCase()
-                                .contains(_searchQuery.toLowerCase()),
+                            (s) => HospitalCatalog.matchesSearch(
+                              _searchQuery,
+                              [s.specialtyName, s.description],
+                            ),
                           )
                           .toList();
 

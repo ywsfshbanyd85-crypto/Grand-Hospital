@@ -20,17 +20,20 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
   // رقم التاب الحالي في شريط التنقل السفلي
   int _currentIndex = 1;
 
-  // هنا بنبني شكل الصفحة والألوان
+  // الدالة دي بتبني واجهة صفحة مواعيدي وبتعرض المواعيد المحجوزة أو رسالة إن مفيش حجوزات
   @override
   Widget build(BuildContext context) {
+    // بنجيب قائمة المواعيد المحجوزة حالياً من AppointmentsManager
     final allAppointments = AppointmentsManager.appointments;
 
+    // PopScope بتمنع الرجوع بزر الموبايل لأن التنقل في الشاشات الرئيسية بيتم من الشريط السفلي
     return PopScope(
       canPop: false,
+      // Scaffold هو الهيكل الأساسي للشاشة (الشريط العلوي والمحتوى والشريط السفلي)
       child: Scaffold(
         backgroundColor: AppColors.background,
 
-        // --- شريط العنوان ---
+        // الشريط العلوي اللي بيعرض عنوان الصفحة من غير زرار رجوع
         appBar: AppBar(
           backgroundColor: AppColors.background,
           surfaceTintColor: AppColors.background,
@@ -63,8 +66,9 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
             ),
             const SizedBox(height: 16),
 
-            // --- قائمة المواعيد أو الحالة الفارغة ---
+            // Expanded بتخلي منطقة عرض المواعيد تاخد باقي المساحة الفاضية في الشاشة
             Expanded(
+              // لو قائمة المواعيد فاضية بنعرض أيقونة ورسالة، ولو فيها مواعيد بنعرضها في ListView
               child: allAppointments.isEmpty
                   ? Center(
                       child: Column(
@@ -87,10 +91,12 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                         ],
                       ),
                     )
+                  // ListView.builder بتبني كروت المواعيد واحد واحد، وزودنا 1 في العدد علشان سطر المساعدة في الآخر
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: allAppointments.length + 1,
                       itemBuilder: (context, index) {
+                        // لو وصلنا لآخر عنصر بعد المواعيد بنعرض سطر المساعدة، غير كده بنعرض كارت الموعد
                         if (index == allAppointments.length) {
                           return _buildHelpFooter();
                         }
@@ -101,7 +107,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
           ],
         ),
 
-        // --- شريط التنقل السفلي ---
+        // شريط التنقل السفلي، ولما المستخدم يضغط على تاب بننقله للشاشة المناسبة ونمسح اللي قبلها
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _currentIndex,
           backgroundColor: AppColors.surface,
@@ -199,7 +205,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
     );
   }
 
-  // الدالة دي بتبني كارت الموعد المحجوز مع زرار الإلغاء
+  // الدالة دي بتبني كارت الموعد المحجوز (الحالة، رقم الحجز، الصورة والاسم، الميعاد، وزرار الإلغاء)
   Widget _buildAppointmentCard(AppointmentModel item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -212,6 +218,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // الصف الأول: شارة "مؤكد" على الشمال ورقم الحجز المرجعي على اليمين
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -253,6 +260,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                   color: AppColors.cardBackground,
                   borderRadius: BorderRadius.circular(12),
                 ),
+                // لو الموعد ليه أيقونة بنعرضها، لو مفيش بنعرض الصورة، ولو الاتنين مش موجودين بنعرض أيقونة افتراضية
                 child: item.icon != null
                     ? Icon(item.icon, color: AppColors.primary, size: 28)
                     : item.imagePath.isNotEmpty
@@ -329,12 +337,13 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
           ),
           const SizedBox(height: 16),
 
-          // --- زر إلغاء الموعد ---
+          // زرار إلغاء الموعد، لما المستخدم يضغط عليه بنفتحله نافذة تأكيد الأول عشان ما يلغيش بالغلط
           SizedBox(
             width: double.infinity,
             height: 46,
             child: OutlinedButton(
               onPressed: () {
+                // showDialog بتعرض رسالة تأكيد في نص الشاشة قبل تنفيذ الإلغاء
                 showDialog(
                   context: context,
                   builder: (BuildContext dialogContext) {
@@ -370,7 +379,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                           height: 48,
                           child: ElevatedButton(
                             onPressed: () async {
-                              // بنقفل نافذة التأكيد ونمسح الموعد ونبعت إشعار بالإلغاء
+                              // بنقفل نافذة التأكيد، ونمسح الموعد من القائمة برقم الحجز، ونحدث الشاشة، ونبعت إشعار إلغاء
                               Navigator.of(dialogContext).pop();
                               AppointmentsManager.appointments.removeWhere(
                                 (element) =>

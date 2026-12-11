@@ -156,7 +156,7 @@ class AppLocalizations {
     // نصوص التخصصات الطبية
     'Find the right specialist for your needs.':
         'ابحث عن الطبيب المتخصص المناسب لاحتياجاتك.',
-    'Search specialties': 'ابحث في التخصصات',
+    'Search specialties': 'ابحث عن التخصصات',
     'Internal Medicine': 'الباطنة',
     'Adult health & ongoing care': 'صحة البالغين والرعاية المستمرة',
     'Neurology': 'المخ والأعصاب',
@@ -462,6 +462,9 @@ class AppLocalizations {
         'يتم تحديث ملاحظات التقدم بعد كل جلسة.',
     'Vaccination certificate is updated immediately.':
         'يتم تحديث شهادة التطعيم فورياً.',
+    'No results found': 'لا توجد نتائج مطابقة',
+    'Specialties': 'التخصصات',
+    'Doctors': 'الأطباء',
   };
 
   static const List<String> _fullWeekDaysEn = [

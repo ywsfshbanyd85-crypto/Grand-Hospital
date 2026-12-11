@@ -13,6 +13,7 @@ class SelectAppointmentScreen extends StatefulWidget {
   // بيانات الخدمة لو المستخدم بيحجز خدمة طبية
   final ServiceModel? service;
 
+  // Constructor بيستقبل بيانات الدكتور أو الخدمة، و assert بتضمن إن واحد منهم موجود وقت التشغيل
   const SelectAppointmentScreen({
     super.key,
     this.doctor,

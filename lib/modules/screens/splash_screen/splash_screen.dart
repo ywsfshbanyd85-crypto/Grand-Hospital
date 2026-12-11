@@ -11,15 +11,16 @@ class SplashScreen extends StatelessWidget {
   // هنا بنبني شكل شاشة البداية
   @override
   Widget build(BuildContext context) {
-    // هنا بنجهز شاشة البداية وبنحدد الصفحة اللي هتفتح بعدها
+    // AnimatedSplashScreen بتعرض شاشة البداية لمدة ثانيتين (2000 مللي ثانية) وبعدها تنقلنا تلقائياً لشاشة الترحيب
     return AnimatedSplashScreen(
       duration: 2000,
       nextScreen: const WelcomeStarted(),
       splashIconSize: double.infinity,
       backgroundColor: AppColors.background,
+      // splashTransition بتحدد حركة الاختفاء التدريجي (Fade) عند الانتقال للشاشة اللي بعدها
       splashTransition: SplashTransition.fadeTransition,
 
-      // هنا بنصمم محتويات شاشة السبلاش
+      // تصميم محتوى شاشة البداية جوه Container بياخد عرض وطول الشاشة بالكامل
       splash: Container(
         width: double.infinity,
         height: double.infinity,
@@ -30,13 +31,14 @@ class SplashScreen extends StatelessWidget {
             horizontal: 24.0,
           ),
 
-          // هنا بنرتب العناصر ونوزعها جوه الشاشة
+          // Column بترتب اللوجو واسم المستشفى والجملة الترحيبية تحت بعض في نص الشاشة
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Spacer بياخد مسافة مرنة فوق اللوجو علشان يزق المحتوى للنص
               const Spacer(),
 
-              // هنا بنعرض لوجو المستشفى
+              // عرض صورة لوجو المستشفى من مجلد الصور بعرض 180
               Image.asset(
                 'images/logo.png',
                 width: 180,
@@ -44,7 +46,7 @@ class SplashScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // هنا بنعرض اسم المستشفى
+              // عرض اسم المستشفى مترجم حسب اللغة الحالية للتطبيق
               Text(
                 context.tr('Grand Hospital'),
                 style: TextStyle(
@@ -56,7 +58,7 @@ class SplashScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // هنا بنعرض الجملة التعريفية بالمستشفى
+              // عرض الجملة التعريفية بالمستشفى تحت الاسم
               Text(
                 context.tr('Expert care. A healthier tomorrow.'),
                 style: TextStyle(
@@ -65,6 +67,7 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
 
+              // Spacer تاني تحت علشان يوازن المسافات ويخلي الجملة الأخيرة في أسفل الشاشة
               const Spacer(),
 
               // هنا بنعرض الجملة اللي في آخر الشاشة

@@ -160,15 +160,16 @@ class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
                       );
                     }
 
-                    // فلترة الخدمات حسب الاسم اللي المستخدم كتبه في البحث
+                    // فلترة الخدمات حسب الاسم أو الوصف بالعربي والإنجليزي
                     final allServices = snapshot.data ?? [];
                     final services = _searchQuery.isEmpty
                         ? allServices
                         : allServices
                             .where(
-                              (s) => s.serviceName
-                                  .toLowerCase()
-                                  .contains(_searchQuery.toLowerCase()),
+                              (s) => HospitalCatalog.matchesSearch(
+                                _searchQuery,
+                                [s.serviceName, s.shortSubtitle, s.description],
+                              ),
                             )
                             .toList();
 

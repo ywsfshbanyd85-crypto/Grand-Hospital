@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grand_hospital_app/modules/app_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // الكلاس ده بيمثل بيانات التخصص الطبي اللي بتيجي من جدول medical_specialties ومعاه أيقونته في الواجهة
@@ -520,6 +521,46 @@ class HospitalCatalog {
     return rows.map((row) => SpecialtyModel.fromMap(row)).toList();
   }
 
+  // الدالة دي بتجيب كل الدكاترة من جدول doctors في Supabase علشان نقدر نبحث فيهم من الصفحة الرئيسية
+  static Future<List<DoctorModel>> fetchAllDoctors() async {
+    final rows = await _supabase
+        .from('doctors')
+        .select()
+        .order('doctor_id', ascending: true);
+    return rows.map((row) => DoctorModel.fromMap(row)).toList();
+  }
+
+  // الدالة دي بتوحد الحروف العربية المتشابهة (زي أ/إ/آ -> ا و ة -> ه) علشان البحث بالعربي يطلع نتائج صح
+  static String _normalizeForSearch(String input) {
+    return input
+        .toLowerCase()
+        .trim()
+        .replaceAll(RegExp(r'[أإآ]'), 'ا')
+        .replaceAll('ة', 'ه')
+        .replaceAll('ى', 'ي');
+  }
+
+  // الدالة دي بتفحص كلمة البحث هل هي موجودة في أي نص بالإنجليزي أو في ترجمته العربية
+  static bool matchesSearch(String query, List<String> englishFields) {
+    // بننظف كلمة البحث الأول ونوحد الحروف العربية
+    final normalizedQuery = _normalizeForSearch(query);
+    // لو مربع البحث فاضي بنرجع true علشان نعرض كل العناصر من غير فلترة
+    if (normalizedQuery.isEmpty) return true;
+
+    // بنلف على كل الحقول اللي عايزين نبحث جواها (زي الاسم والوصف)
+    for (final field in englishFields) {
+      if (field.isEmpty) continue;
+      // بنجهز النسخة الإنجليزية والنسخة العربية المترجمة من نفس الحقل للمقارنة
+      final en = _normalizeForSearch(field);
+      final ar = _normalizeForSearch(AppLocalizations.tr(field, arabic: true));
+      // لو الكلمة موجودة في الإنجليزي أو العربي بنرجع true فوراً
+      if (en.contains(normalizedQuery) || ar.contains(normalizedQuery)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // هنا بنجيب الدكاترة التابعين لتخصص معين من جدول doctors
   static Future<List<DoctorModel>> fetchDoctorsBySpecialty(
     int specialtyId,
@@ -552,15 +593,17 @@ class HospitalCatalog {
     return rows.map((row) => ServiceModel.fromMap(row)).toList();
   }
 
-  // الدالة دي بتحول الوقت من صيغة 12 ساعة (زي 10:30 AM) لصيغة 24 ساعة وتحسب وقت النهاية
+  // الدالة دي بتحول الوقت من صيغة 12 ساعة (زي 10:30 AM) لصيغة 24 ساعة وتحسب وقت النهاية حسب المدة
   static ({String startTime, String endTime}) formatTimeRange(
     String time12h, {
     int durationMinutes = 30,
   }) {
+    // بنستخرج الساعة والدقيقة وفترة الصباح/المساء (AM/PM) باستخدام RegExp
     final match = RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM)$', caseSensitive: false)
         .firstMatch(time12h.trim());
     int hour = 10;
     int minute = 30;
+    // لو النص طابق الصيغة، بنحوله لنظام 24 ساعة (مثلاً 1 PM بتبقى 13 و 12 AM بتبقى 0)
     if (match != null) {
       hour = int.parse(match.group(1)!);
       minute = int.parse(match.group(2)!);
@@ -568,8 +611,10 @@ class HospitalCatalog {
       if (period == 'PM' && hour != 12) hour += 12;
       if (period == 'AM' && hour == 12) hour = 0;
     }
+    // بنحسب وقت البداية وبعدين نزود عليه مدة الكشف أو الخدمة علشان نطلع وقت النهاية
     final start = DateTime(2026, 1, 1, hour, minute);
     final end = start.add(Duration(minutes: durationMinutes));
+    // دالة مساعدة بترجع الوقت بصيغة HH:mm:ss اللي قاعدة بيانات Supabase بتقبلها
     String fmt(DateTime dt) =>
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}:00';
     return (startTime: fmt(start), endTime: fmt(end));

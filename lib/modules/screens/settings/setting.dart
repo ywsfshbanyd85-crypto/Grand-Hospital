@@ -43,7 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  // الدالة دي بتشغل أو توقف الإشعارات وتطلع رسالة تأكيد
+  // الدالة دي بتحدث حالة الإشعارات، تحفظها في NotificationService، وتعرض SnackBar تأكيد تحت الشاشة
   Future<void> _toggleNotifications(bool value) async {
     setState(() {
       _notificationsEnabled = value;
@@ -162,7 +162,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 const SizedBox(height: 12),
 
-                // 2. تغيير المود
+                // 2. سويتش الوضع الليلي: بيحدث الحالة المحلية ويغير الثيم في التطبيق كله عبر themeNotifier
                 _buildSwitchTile(
                   icon: Icons.dark_mode_outlined,
                   title: context.tr('Dark Mode'),
@@ -176,7 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 const SizedBox(height: 12),
 
-                // 3. الترجمة
+                // 3. سويتش اللغة العربية: بيبدل اللغة واتجاه الشاشة من اليمين لليسار عبر localeNotifier
                 _buildSwitchTile(
                   icon: Icons.translate,
                   title: context.tr('Arabic Language'),
