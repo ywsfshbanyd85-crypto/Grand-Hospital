@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:grand_hospital_app/modules/screens/home/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:grand_hospital_app/modules/app_localizations.dart';
@@ -583,7 +584,12 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
                 height: 52,
                 child: OutlinedButton(
                   onPressed: () {
-                    Navigator.popUntil(context, (route) => route.isFirst);
+                   Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeScreen(),
+                      ),
+                    );
                   },
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: AppColors.border),
