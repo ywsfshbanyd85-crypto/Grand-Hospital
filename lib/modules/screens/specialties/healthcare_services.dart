@@ -1,39 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:grand_hospital_app/modules/app_localizations.dart';
 import 'package:grand_hospital_app/modules/color.dart';
+import 'package:grand_hospital_app/modules/hospital_catalog.dart';
+import 'package:grand_hospital_app/modules/screens/home/home_screen.dart';
 import 'package:grand_hospital_app/modules/screens/my%20appointments/my_appointments.dart';
 import 'package:grand_hospital_app/modules/screens/profile/profile.dart';
-import '../home/home_screen.dart';
-import 'package:grand_hospital_app/modules/screens/service_details/health checkups.dart';
-import 'package:grand_hospital_app/modules/screens/service_details/laboratory tests.dart';
-import 'package:grand_hospital_app/modules/screens/service_details/physiotherapy.dart';
-import 'package:grand_hospital_app/modules/screens/service_details/radiology & imaging.dart';
-import 'package:grand_hospital_app/modules/screens/service_details/vaccination.dart';
+import 'package:grand_hospital_app/modules/screens/service_details/service_details_screen.dart';
 
-// الصفحة دي بتعرض الخدمات الصحية المتاحة في المستشفى
+// الكلاس ده مسؤول عن صفحة الخدمات الصحية المتاحة من جدول services في Supabase
 class HealthcareServicesScreen extends StatefulWidget {
   const HealthcareServicesScreen({super.key});
 
+  // ربط الصفحة بكلاس الحالة بتاعها
   @override
   State<HealthcareServicesScreen> createState() =>
       _HealthcareServicesScreenState();
 }
 
-// الكلاس ده مسؤول عن إدارة حالة صفحة الخدمات الصحية
+// الكلاس ده بيدير حالة صفحة الخدمات الصحية (التاب النشط، البحث، وطلب البيانات من Supabase)
 class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
-  // رقم التاب الحالي في شريط التنقل السفلي
+  // رقم التاب النشط في شريط التنقل السفلي (2 معناها تاب الخدمات)
   int _currentIndex = 2;
+  // المتغير ده بيحفظ الـ Future بتاع الخدمات اللي راجع من Supabase
+  late Future<List<ServiceModel>> _servicesFuture;
+  // النص اللي المستخدم بيكتبه في مربع البحث لفلترة الخدمات
+  String _searchQuery = '';
 
-  // هنا بنبني شكل الصفحة والألوان
+  // الدالة دي بتشتغل أول ما الصفحة تفتح
+  @override
+  void initState() {
+    super.initState();
+    // جلب كل الخدمات الطبية من جدول services في Supabase
+    _servicesFuture = HospitalCatalog.fetchServices();
+  }
+
+  // الدالة دي بتبني واجهة صفحة الخدمات الصحية
   @override
   Widget build(BuildContext context) {
-    // منع الرجوع بزر الرجوع في الهاتف والاكتفاء بالتنقل عبر شريط التنقل السفلي
+    // PopScope بتمنع الرجوع بزر الموبايل لأن التنقل هنا من الشريط السفلي
     return PopScope(
       canPop: false,
+      // Scaffold هو الهيكل الأساسي للشاشة
       child: Scaffold(
         backgroundColor: AppColors.background,
-
-        // الشريط العلوي للصفحة
         appBar: AppBar(
           backgroundColor: AppColors.background,
           surfaceTintColor: AppColors.background,
@@ -49,24 +58,22 @@ class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
             ),
           ),
         ),
-
-        // محتوى الصفحة الرئيسي
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // الوصف الفرعي
                 Text(
                   context.tr('Expert support for every step of your care.'),
                   style: TextStyle(fontSize: 14, color: AppColors.greyText),
                 ),
-
                 const SizedBox(height: 16),
 
-                // مربع البحث
+                // مربع البحث عن الخدمات
                 TextField(
+                  onChanged: (value) =>
+                      setState(() => _searchQuery = value.trim()),
                   style: TextStyle(color: AppColors.darkText),
                   decoration: InputDecoration(
                     hintText: context.tr('Search healthcare services'),
@@ -88,7 +95,6 @@ class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 20),
 
                 // عنوان القسم وعدد الفئات
@@ -113,119 +119,101 @@ class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 14),
 
-                // 1. Radiology & Imaging
-                _buildServiceCard(
-                  icon: Icons.center_focus_weak,
-                  title: context.tr('Radiology & Imaging'),
-                  subtitle: context.tr('X-ray, ultrasound, CT & MRI'),
-                  priceText: context.tr('from 400 EGP'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const RadiologyImagingDetailsScreen(),
-                      ),
+                // FutureBuilder بيستنى الخدمات من Supabase ويعرض تحميل أو خطأ أو الكروت
+                FutureBuilder<List<ServiceModel>>(
+                  future: _servicesFuture,
+                  builder: (context, snapshot) {
+                    // لو البيانات لسه بتتحمل بنعرض دائرة التحميل
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+
+                    // لو حصل خطأ في الاتصال بنعرض رسالة وزرار إعادة المحاولة
+                    if (snapshot.hasError) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Text(
+                                context.tr('Could not load services'),
+                                style: TextStyle(color: AppColors.greyText),
+                              ),
+                              const SizedBox(height: 12),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _servicesFuture =
+                                        HospitalCatalog.fetchServices();
+                                  });
+                                },
+                                child: Text(context.tr('Retry')),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    // فلترة الخدمات حسب الاسم اللي المستخدم كتبه في البحث
+                    final allServices = snapshot.data ?? [];
+                    final services = _searchQuery.isEmpty
+                        ? allServices
+                        : allServices
+                            .where(
+                              (s) => s.serviceName
+                                  .toLowerCase()
+                                  .contains(_searchQuery.toLowerCase()),
+                            )
+                            .toList();
+
+                    return Column(
+                      children: [
+                        // حلقة تكرار بتبني كارت لكل خدمة وتنقله لتفاصيلها لما يضغط عليها
+                        for (int i = 0; i < services.length; i++) ...[
+                          _buildServiceCard(
+                            icon: services[i].icon,
+                            title: context.tr(services[i].serviceName),
+                            subtitle: context.tr(services[i].shortSubtitle),
+                            priceText: context.tr(services[i].priceLabel),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ServiceDetailsScreen(
+                                    service: services[i],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          if (i < services.length - 1)
+                            const SizedBox(height: 12),
+                        ],
+                      ],
                     );
                   },
                 ),
-
-                const SizedBox(height: 12),
-
-                // 2. Laboratory Tests
-                _buildServiceCard(
-                  icon: Icons.science_outlined,
-                  title: context.tr('Laboratory Tests'),
-                  subtitle: context.tr('Blood tests & health diagnostics'),
-                  priceText: context.tr('from 150 EGP'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const LaboratoryTestsDetailsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 12),
-
-                // 3. Health Checkups
-                _buildServiceCard(
-                  icon: Icons.assignment_outlined,
-                  title: context.tr('Health Checkups'),
-                  subtitle: context.tr('Preventive screening packages'),
-                  priceText: context.tr('from 800 EGP'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const HealthCheckupsDetailsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 12),
-
-                // 4. Physiotherapy
-                _buildServiceCard(
-                  icon: Icons.show_chart,
-                  title: context.tr('Physiotherapy'),
-                  subtitle: context.tr('Recovery, mobility & rehabilitation'),
-                  priceText: context.tr('from 450 EGP'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const PhysiotherapyDetailsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 12),
-
-                // 5. Vaccination
-                _buildServiceCard(
-                  icon: Icons.vaccines_outlined,
-                  title: context.tr('Vaccination'),
-                  subtitle: context.tr('Routine & seasonal protection'),
-                  priceText: context.tr('from 200 EGP'),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const VaccinationDetailsScreen(),
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 16),
               ],
             ),
           ),
         ),
-
-        // شريط التنقل السفلي
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _currentIndex,
           backgroundColor: AppColors.surface,
           selectedItemColor: AppColors.primary,
           unselectedItemColor: AppColors.greyText,
           type: BottomNavigationBarType.fixed,
+          // لما المستخدم يضغط على أي تاب في الشريط السفلي، بننقله للصفحة المناسبة (ما عدا تاب الخدمات لأنه مفتوح حالياً)
           onTap: (index) {
             setState(() {
               _currentIndex = index;
             });
-            // الجزء ده مسؤول عن التنقل بين صفحات الناف بار السفلي
             switch (index) {
               case 0:
                 Navigator.pushAndRemoveUntil(
@@ -311,7 +299,7 @@ class _HealthcareServicesScreenState extends State<HealthcareServicesScreen> {
     );
   }
 
-  // الدالة دي بتبني كارت كل خدمة صحية وتنقل المستخدم لتفاصيلها
+  // الدالة دي بتبني كارت الخدمة الطبية (الأيقونة والاسم والوصف المختصر والسعر وسهم الدخول)
   Widget _buildServiceCard({
     required IconData icon,
     required String title,

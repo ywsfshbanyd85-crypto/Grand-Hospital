@@ -12,7 +12,7 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 // الكلاس ده بيمثل بيانات الإشعار الواحد سواء تأكيد حجز أو إلغاء
 class AppNotification {
   final String id;
-  final String type; // 'doctor' | 'service' | 'cancelled'
+  final String type; // نوع الإشعار: doctor أو service أو cancelled
   final String doctorName;
   final String specialty;
   final String date;
@@ -125,7 +125,7 @@ class NotificationService extends ChangeNotifier {
           }
         }
       } catch (_) {
-        // Ignore corrupted cache
+        // لو البيانات المخزنة فيها مشكلة بنتجاهلها عشان التطبيق ما يقفش
       }
     }
     notifyListeners();
@@ -249,7 +249,7 @@ class NotificationService extends ChangeNotifier {
     required String reference,
     BuildContext? context,
   }) async {
-    // Respect the Notifications toggle in Settings
+    // لو المستخدم قفل الإشعارات من الإعدادات مش بنسجل ولا نعرض إشعارات جديدة
     if (!_isEnabled) return;
 
     final notification = AppNotification(
@@ -280,7 +280,7 @@ class NotificationService extends ChangeNotifier {
     _activeOverlay = null;
   }
 
-  // عرض البانر العلوي للإشعار فوق الشاشة الحالية
+  // الدالة دي بتبني وتجهز إشعار تأكيد الحجز أو الإلغاء وتعرضه فوق الشاشة
   void _showTopBanner({
     required AppNotification notification,
     BuildContext? context,
@@ -375,6 +375,7 @@ class _TopNotificationBannerState extends State<_TopNotificationBanner>
     super.dispose();
   }
 
+  // الدالة دي بتبني شكل البانر العلوي وألوانه حسب حالة الإشعار (تأكيد ولا إلغاء)
   @override
   Widget build(BuildContext context) {
     final isArabic = localeNotifier.isArabic;

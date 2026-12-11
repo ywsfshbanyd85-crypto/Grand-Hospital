@@ -4,11 +4,12 @@ import 'color.dart';
 
 // الكلاس ده مسؤول عن إدارة الثيم (الوضع الفاتح أو الداكن) وحفظ اختيار المستخدم
 class ThemeNotifier extends ChangeNotifier {
+  // الوضع الحالي للتطبيق (الافتراضي فاتح)
   ThemeMode _mode = ThemeMode.light;
   ThemeMode get mode => _mode;
   bool get isDark => _mode == ThemeMode.dark;
 
-  // بتقرا الاختيار المحفوظ لما التطبيق يفتح
+  // الدالة دي بتقرأ وضع الثيم المحفوظ من SharedPreferences أول ما التطبيق يفتح
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final dark = prefs.getBool('dark_mode') ?? false;
@@ -17,7 +18,7 @@ class ThemeNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  // بتغير الثيم وتحفظه
+  // الدالة دي بتغير الثيم فوراً وتحدث AppColors وتحفظ الاختيار على الجهاز
   Future<void> setDark(bool value) async {
     _mode = value ? ThemeMode.dark : ThemeMode.light;
     AppColors.isDark = value;
@@ -27,5 +28,5 @@ class ThemeNotifier extends ChangeNotifier {
   }
 }
 
-// نسخة واحدة بنستخدمها في التطبيق كله
+// نسخة واحدة بنستخدمها في التطبيق كله للتحكم في الثيم
 final themeNotifier = ThemeNotifier();

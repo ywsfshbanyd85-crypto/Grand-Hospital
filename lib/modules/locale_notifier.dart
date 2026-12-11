@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// الكلاس ده مسؤول عن إدارة لغة التطبيق (عربي أو إنجليزي) وحفظ اختيار المستخدم
+// الكلاس ده مسؤول عن تغيير لغة التطبيق (عربي أو إنجليزي) وحفظ اختيار المستخدم على الجهاز
 class LocaleNotifier extends ChangeNotifier {
+  // اسم المفتاح اللي بنخزن تحته اللغة في ذاكرة الموبايل
   static const String _prefKey = 'arabic_language';
 
+  // اللغة الحالية للتطبيق (الافتراضي إنجليزي)
   Locale _locale = const Locale('en');
   Locale get locale => _locale;
   bool get isArabic => _locale.languageCode == 'ar';
 
-  // قراءة اللغة المحفوظة عند تشغيل التطبيق
+  // الدالة دي بتقرأ اللغة المحفوظة من SharedPreferences أول ما التطبيق يفتح
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final arabic = prefs.getBool(_prefKey) ?? false;
@@ -17,7 +19,7 @@ class LocaleNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  // تغيير اللغة وحفظها
+  // الدالة دي بتغير اللغة فوراً وتبلغ الواجهة تعيد البناء وتحفظ الاختيار الجديد
   Future<void> setArabic(bool value) async {
     _locale = value ? const Locale('ar') : const Locale('en');
     notifyListeners();
@@ -26,5 +28,5 @@ class LocaleNotifier extends ChangeNotifier {
   }
 }
 
-// نسخة واحدة بنستخدمها في التطبيق كله
+// نسخة واحدة بنستخدمها في التطبيق كله للتحكم في اللغة
 final localeNotifier = LocaleNotifier();

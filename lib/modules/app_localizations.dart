@@ -6,7 +6,7 @@ class AppLocalizations {
   AppLocalizations._();
 
   static const Map<String, String> _ar = {
-    // App & Onboarding
+    // نصوص البداية وشاشة الترحيب
     'Grand Hospital': 'مستشفى جراند',
     'Grand Hospital App': 'تطبيق مستشفى جراند',
     'Expert care. A healthier tomorrow.': 'رعاية متخصصة. لغدٍ أكثر صحة.',
@@ -20,7 +20,7 @@ class AppLocalizations {
     'Get Started': 'ابدأ الآن',
     'Already have an account? ': 'لديك حساب بالفعل؟ ',
 
-    // Auth - Login & Create Account
+    // نصوص تسجيل الدخول وإنشاء الحساب
     'Login': 'تسجيل الدخول',
     'Welcome': 'مرحباً',
     'Log in to keep your care connected.': 'سجّل الدخول لمتابعة رعايتك الصحية.',
@@ -72,14 +72,14 @@ class AppLocalizations {
         'يرجى الموافقة على شروط الخدمة وسياسة الخصوصية.',
     'Account created successfully!': 'تم إنشاء الحساب بنجاح!',
 
-    // Bottom Navigation
+    // عناصر شريط التنقل السفلي
     'Home': 'الرئيسية',
     'Appointments': 'المواعيد',
     'Services': 'الخدمات',
     'Settings': 'الإعدادات',
     'Profile': 'الملف الشخصي',
 
-    // Home Screen
+    // نصوص الصفحة الرئيسية
     'How can we help you?': 'كيف يمكننا مساعدتك؟',
     'Search doctors, specialties, services':
         'ابحث عن الأطباء والتخصصات والخدمات',
@@ -93,7 +93,7 @@ class AppLocalizations {
     'Healthcare Services': 'خدمات الرعاية الصحية',
     'Radiology, lab tests and more': 'الأشعة والتحاليل الطبية والمزيد',
 
-    // Settings Screen
+    // نصوص صفحة الإعدادات
     'Preferences': 'التفضيلات',
     'Notifications': 'الإشعارات',
     'Manage appointment alerts and updates': 'إدارة تنبيهات وتحديثات المواعيد',
@@ -110,7 +110,7 @@ class AppLocalizations {
         'يتم التعامل مع بياناتك الشخصية والطبية ومواعيدك بأمان تام لإدارة رعايتك في مستشفى جراند.',
     'OK': 'حسناً',
 
-    // In-App Notifications
+    // نصوص الإشعارات داخل التطبيق
     'Booking Confirmed': 'تم الحجز بنجاح',
     'Booking Cancelled': 'تم إلغاء الحجز',
     'Your booking has been cancelled successfully':
@@ -127,7 +127,7 @@ class AppLocalizations {
     'Notifications enabled': 'تم تفعيل الإشعارات',
     'Notifications disabled': 'تم إيقاف الإشعارات',
 
-    // Profile Screen
+    // نصوص صفحة الملف الشخصي
     'Loading...': 'جارٍ التحميل...',
     'Guest Patient': 'مريض زائر',
     'Grand Hospital Patient Portal': 'بوابة المرضى بمستشفى جراند',
@@ -144,7 +144,7 @@ class AppLocalizations {
     'Log Out': 'تسجيل الخروج',
     'Could not open link right now.': 'تعذر فتح الرابط الآن.',
 
-    // My Appointments
+    // نصوص صفحة مواعيدي
     'No appointments booked yet': 'لا توجد مواعيد محجوزة حتى الآن',
     'Confirmed': 'مؤكد',
     'Canceling the appointment': 'إلغاء الموعد',
@@ -153,7 +153,7 @@ class AppLocalizations {
     'Need help with a booking? Call (202) 555-0100.':
         'هل تحتاج إلى مساعدة في الحجز؟ اتصل على (202) 555-0100.',
 
-    // Medical Specialties
+    // نصوص التخصصات الطبية
     'Find the right specialist for your needs.':
         'ابحث عن الطبيب المتخصص المناسب لاحتياجاتك.',
     'Search specialties': 'ابحث في التخصصات',
@@ -171,7 +171,7 @@ class AppLocalizations {
     'Skin, hair & nail health': 'صحة البشرة والشعر والأظافر',
     '3 doctors': '3 أطباء',
 
-    // Doctors List
+    // نصوص قائمة الدكاترة
     'Doctors List': 'قائمة الأطباء',
     'Search doctor name': 'ابحث باسم الطبيب',
     '3 specialists · Sorted by next availability':
@@ -187,7 +187,7 @@ class AppLocalizations {
     '500 EGP  / consultation': '500 ج.م / استشارة',
     'Book': 'احجز',
 
-    // Doctor Names (including existing typo variants)
+    // أسماء الدكاترة بالصيغ الموجودة في التطبيق
     'Dr. Ahmed Gabr': 'د. أحمد جبر',
     'Dr. Dina Abdel Fattah': 'د. دينا عبد الفتاح',
     'Dr. Ibrahim Magdy': 'د. إبراهيم مجدي',
@@ -216,7 +216,7 @@ class AppLocalizations {
     'Dr.  Walter Jonathan': 'د. والتر جوناثان',
     ' Dr. Walter Jonathan': 'د. والتر جوناثان',
 
-    // Doctor Details
+    // نصوص صفحة تفاصيل الدكتور
     'Doctor Details': 'تفاصيل الطبيب',
     'Accepting new patients': 'يستقبل مرضى جدد',
     '9 years': '9 سنوات',
@@ -266,7 +266,7 @@ class AppLocalizations {
     '500 EGP ': '500 ج.م',
     'Book Appointment': 'احجز موعداً',
 
-    // Select Appointment & Booking Success
+    // نصوص اختيار الموعد وتأكيد الحجز
     'Select Appointment': 'اختر الموعد',
     '300 EGP  · In-person consultation': '300 ج.م · استشارة حضورية',
     '400 EGP  · In-person consultation': '400 ج.م · استشارة حضورية',
@@ -294,7 +294,7 @@ class AppLocalizations {
     'View My Appointments': 'عرض مواعيدي',
     'Back to Home': 'العودة للرئيسية',
 
-    // Weekdays & Months
+    // أسماء أيام الأسبوع والشهور
     'Mon': 'الإثنين',
     'Tue': 'الثلاثاء',
     'Wed': 'الأربعاء',
@@ -322,7 +322,7 @@ class AppLocalizations {
     'November': 'نوفمبر',
     'December': 'ديسمبر',
 
-    // Healthcare Services & Service Details & Book a Service
+    // نصوص الخدمات الصحية وتفاصيلها وحجزها
     'Expert support for every step of your care.':
         'دعم متخصص في كل خطوة من خطوات رعايتك.',
     'Search healthcare services': 'ابحث عن الخدمات الصحية',
@@ -450,6 +450,18 @@ class AppLocalizations {
         '• خطط للبقاء لفترة ملاحظة قصيرة بعد التطعيم.',
     'Your vaccination record is updated immediately after your visit.':
         'يُحدّث سجل التطعيمات الخاص بك فور انتهاء الزيارة.',
+    'Could not load specialties': 'تعذر تحميل التخصصات الطبية',
+    'Could not load doctors': 'تعذر تحميل قائمة الأطباء',
+    'Could not load services': 'تعذر تحميل الخدمات الصحية',
+    'Retry': 'إعادة المحاولة',
+    'Booking could not be saved': 'تعذر حفظ الحجز',
+    '10 years': '10 سنوات',
+    '10–15 min sample collection · Main Lab, 1st Floor':
+        '10–15 دقيقة لأخذ العينة · المعمل الرئيسي، الدور الأول',
+    'Progress notes are updated after each session.':
+        'يتم تحديث ملاحظات التقدم بعد كل جلسة.',
+    'Vaccination certificate is updated immediately.':
+        'يتم تحديث شهادة التطعيم فورياً.',
   };
 
   static const List<String> _fullWeekDaysEn = [
@@ -526,9 +538,11 @@ class AppLocalizations {
     'Full checkup': 'فحص شامل',
     'Rehab session': 'جلسة تأهيل',
     'Immunization visit': 'زيارة تطعيم',
+    'Sample collection': 'أخذ العينة',
+    'Immunization': 'تطعيم',
   };
 
-  // "300 EGP" / "from 400 EGP" / "300 EGP / consultation" / "300 EGP · xxx"
+  // بتترجم صيغ الأسعار المختلفة زي: 300 EGP أو from 400 EGP أو 300 EGP / consultation
   static String? _trPrice(String text) {
     final m = RegExp(
       r'^(from\s+)?(\d[\d,.]*)\s*EGP\s*(?:([·/])\s*)?(.*)$',
@@ -548,6 +562,7 @@ class AppLocalizations {
     return '$price $sep $restAr';
   }
 
+  // الدالة الرئيسية لترجمة أي نص لو اللغة عربي وتحويل الأرقام جواه
   static String tr(String text, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     if (!useArabic) return text;
@@ -556,6 +571,7 @@ class AppLocalizations {
     );
   }
 
+  // بتجهز رسالة الترحيب باسم المستخدم في الصفحة الرئيسية
   static String trWelcome(String userName, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     if (userName.isEmpty) {
@@ -564,6 +580,7 @@ class AppLocalizations {
     return useArabic ? 'مرحباً $userName' : 'Welcome $userName';
   }
 
+  // بتعرض عدد المواعيد المحجوزة بصيغة المفرد والمثنى والجمع في العربي
   static String trBookedCount(int count, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     if (!useArabic) {
@@ -647,6 +664,7 @@ class AppLocalizations {
     return '${tr(shortDay, arabic: true)}، ${_digitsAr('${date.day}')} ${tr(monthName, arabic: true)} ${_digitsAr('${date.year}')} · ${trTime(time, arabic: true)}';
   }
 
+  // بتجهز رسالة خطأ تسجيل الدخول مترجمة حسب اللغة
   static String trLoginError(Object error, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     return useArabic
@@ -654,6 +672,7 @@ class AppLocalizations {
         : 'An error occurred during login: $error';
   }
 
+  // بتجهز رسالة خطأ إنشاء الحساب مترجمة حسب اللغة
   static String trCreateAccountError(Object error, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     return useArabic
@@ -661,6 +680,7 @@ class AppLocalizations {
         : 'An error occurred while creating the account: $error';
   }
 
+  // بتجهز نص إشعار تأكيد الحجز مع الدكتور
   static String trBookedWithDoctor(String doctorName, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     if (useArabic) {
@@ -669,6 +689,7 @@ class AppLocalizations {
     return 'Booked successfully with $doctorName';
   }
 
+  // بتجهز نص إشعار تأكيد حجز الخدمة الطبية
   static String trBookedService(String serviceName, {bool? arabic}) {
     final useArabic = arabic ?? localeNotifier.isArabic;
     if (useArabic) {

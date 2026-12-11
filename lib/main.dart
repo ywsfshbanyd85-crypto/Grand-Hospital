@@ -1,39 +1,43 @@
 import "package:flutter/material.dart";
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:grand_hospital_app/modules/screens/onboarding/splash_screen.dart';
+import 'package:grand_hospital_app/modules/screens/splash_screen/splash_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'modules/locale_notifier.dart';
 import 'modules/notification_service.dart';
 import 'modules/theme_notifier.dart';
 
-// نقطة البداية لتشغيل التطبيق وتجهيز الإعدادات الأساسية قبل فتح الشاشة
+// نقطة البداية للتطبيق، بتجهز الاتصال بـ Supabase وبتحمل الإعدادات قبل فتح الواجهة
 Future<void> main() async {
+  // لازم نضمن إن محرك فلاتر جاهز قبل ما ننفذ أي عمليات بتاخد وقت
   WidgetsFlutterBinding.ensureInitialized();
 
-  // هنا بنربط التطبيق بـ Supabase بالـ URL والمفتاح بتوع المشروع
+  // ربط التطبيق بمشروع Supabase باستخدام الرابط والمفتاح العام
   await Supabase.initialize(
     url: 'https://qowtbwyarrubujhivbnv.supabase.co',
     publishableKey: 'sb_publishable_CWHznAxdEE4XN4Xukx4t0A_qOrsfRnv',
   );
 
-  // بنحمل إعدادات الثيم واللغة والإشعارات المحفوظة قبل ما نفتح التطبيق
+  // تحميل آخر إعدادات اختارها المستخدم (الثيم، اللغة، الإشعارات)
   await themeNotifier.load();
   await localeNotifier.load();
   await notificationService.load();
 
+  // تشغيل الواجهة الرئيسية للتطبيق
   runApp(const MyApp());
 }
 
-// الكلاس ده هو الجذر الرئيسي للتطبيق، وبيحدد الثيم واللغة وأول شاشة بتفتح
+// الكلاس ده هو الجذر بتاع التطبيق كله، وبيحدد الثيم واللغة وأول شاشة بتفتح
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // الفنكشن دي بتبني واجهة التطبيق وبتتابع تغييرات الثيم واللغة أول بأول
+  // الدالة دي بتبني MaterialApp وبتتابع أي تغيير في الثيم أو اللغة لحظياً
   @override
   Widget build(BuildContext context) {
+    // ListenableBuilder بيسمع للتغييرات في themeNotifier و localeNotifier ويعيد بناء الواجهة فوراً
     return ListenableBuilder(
       listenable: Listenable.merge([themeNotifier, localeNotifier]),
       builder: (context, _) {
+        // MaterialApp هو الغلاف الأساسي للتطبيق وبيظبط اللغة والثيم والتنقل
         return MaterialApp(
           navigatorKey: appNavigatorKey,
           debugShowCheckedModeBanner: false,
@@ -47,7 +51,7 @@ class MyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          // هنا بنحدد شكل الصفحة والألوان في الوضع الفاتح والوضع الداكن
+          // تحديد وضع الألوان الحالي (فاتح ولا داكن) وتفاصيل كل ثيم
           themeMode: themeNotifier.mode,
           theme: ThemeData(
             useMaterial3: true,
@@ -64,7 +68,7 @@ class MyApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
           ),
-          // أول شاشة بتظهر للمستخدم هي شاشة البداية (SplashScreen)
+          // أول شاشة بتظهر أول ما التطبيق يشتغل
           home: const SplashScreen(),
         );
       },

@@ -1,68 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:grand_hospital_app/modules/app_localizations.dart';
 import 'package:grand_hospital_app/modules/color.dart';
-import 'package:grand_hospital_app/modules/screens/Select Appointment/select_appointment_1.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:grand_hospital_app/modules/hospital_catalog.dart';
+import 'package:grand_hospital_app/modules/screens/Select%20Appointment/select_appointment_screen.dart';
 
-// الصفحة دي مسؤولة عن عرض تفاصيل الدكتور
-// استخدمنا StatefulWidget علشان نقدر ندير حالة الصفحة
-class DoctorDetailsScreen1 extends StatefulWidget {
-  const DoctorDetailsScreen1({super.key});
+// الكلاس ده مسؤول عن عرض صفحة تفاصيل أي دكتور (بياخد بيانات الدكتور واسم التخصص)
+class DoctorDetailsScreen extends StatelessWidget {
+  // بيانات الدكتور اللي جاية من Supabase
+  final DoctorModel doctor;
+  // اسم التخصص الطبي للدكتور
+  final String specialtyName;
 
-  @override
-  // الدالة دي بتربط الصفحة بالكلاس المسؤول عن إدارة حالتها
-  State<DoctorDetailsScreen1> createState() => _DoctorDetailsScreenState();
-}
+  const DoctorDetailsScreen({
+    super.key,
+    required this.doctor,
+    required this.specialtyName,
+  });
 
-// الكلاس ده مسؤول عن إدارة الصفحة وبناء محتوياتها
-class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
-
-  // متغير الاتصال بقاعدة بيانات Supabase
-  final supabase = Supabase.instance.client;
-
-  // الدالة الأساسية اللي بنبني جواها شكل الصفحة
+  // الدالة دي بتبني واجهة صفحة تفاصيل الدكتور بالكامل
   @override
   Widget build(BuildContext context) {
+    // Scaffold هو الهيكل الأساسي للشاشة
     return Scaffold(
-      // لون الخلفية الأساسي للصفحة
       backgroundColor: AppColors.background,
-
-      // SafeArea بتخلي المحتوى بعيد عن شريط الحالة اللي فوق
+      // SafeArea بتبعد المحتوى عن النوتش وشريط الحالة بتاع الموبايل
       body: SafeArea(
-        // بنرتب أجزاء الصفحة تحت بعض
+        // Column بترتب الهيدر والمحتوى القابل للتمرير وزرار الحجز تحت بعض
         child: Column(
           children: [
-            // عرض الجزء العلوي اللي فيه عنوان الصفحة وزر الرجوع
             _buildHeader(context),
-
-            // Expanded بتخلي المحتوى ياخد المساحة المتاحة
+            // Expanded بتخلي المحتوى ياخد باقي المساحة الفاضية في الشاشة
             Expanded(
-              // بتسمح للمستخدم يعمل Scroll لو المحتوى أطول من الشاشة
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // عرض صورة الدكتور واسمه وتخصصه
-                    _buildProfileSection(),
+                    _buildProfileSection(context),
                     const SizedBox(height: 16),
-
-                    // عرض إحصائيات الدكتور
                     _buildStatsSection(),
                     const SizedBox(height: 16),
-
-                    // عرض نبذة مختصرة عن الدكتور
-                    _buildAboutSection(),
+                    _buildAboutSection(context),
                     const SizedBox(height: 18),
-
-                    // عرض المؤهلات ومكان العيادة وسعر الكشف
-                    _buildInfoCardSection(),
+                    _buildInfoCardSection(context),
                   ],
                 ),
               ),
             ),
-
-            // عرض زر حجز الموعد أسفل الصفحة
             _buildBottomBar(context),
           ],
         ),
@@ -70,20 +54,15 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
     );
   }
 
-  // الجزء العلوي من الصفحة وزر الرجوع
-  // الدالة دي بتعرض عنوان الصفحة وزر الرجوع للصفحة السابقة
+  // الدالة دي بتبني الشريط العلوي اللي فيه سهم الرجوع وعنوان الصفحة
   Widget _buildHeader(BuildContext context) {
     return SizedBox(
-      // تحديد ارتفاع الجزء العلوي
       height: 54,
       child: Padding(
-        // بنضيف مسافة من اليمين والشمال
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           children: [
-            // GestureDetector بتسمح لينا نحدد وظيفة عند الضغط على العنصر
             GestureDetector(
-              // لما نضغط على السهم بيرجعنا للصفحة السابقة
               onTap: () => Navigator.maybePop(context),
               behavior: HitTestBehavior.opaque,
               child: Padding(
@@ -96,9 +75,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
               ),
             ),
             const SizedBox(width: 8),
-
-            // عنوان الصفحة اللي بيظهر فوق
-            Text(context.tr('Doctor Details'),
+            Text(
+              context.tr('Doctor Details'),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -111,26 +89,21 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
     );
   }
 
-  // قسم البيانات الأساسية للدكتور
-  // الدالة دي بتعرض الصورة والاسم والتخصص وحالة استقبال المرضى
-  Widget _buildProfileSection() {
+  // القسم ده بيعرض صورة الدكتور واسمه وتخصصه وشارة إنه متاح لاستقبال مرضى جدد
+  Widget _buildProfileSection(BuildContext context) {
     return Column(
       children: [
-        // بنعرض صورة الدكتور من ملفات الصور الموجودة في المشروع
-        // ClipRRect بتخلي أطراف الصورة دائرية
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
           child: SizedBox(
             width: 112,
             height: 112,
-            child: Image.asset('images/01_Ahmed_Gabr.png', fit: BoxFit.cover),
+            child: Image.asset(doctor.imagePath, fit: BoxFit.cover),
           ),
         ),
         const SizedBox(height: 10),
-
-        // اسم الدكتور
         Text(
-          context.tr('Dr. Ahmed Gabr'),
+          context.tr(doctor.fullName),
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
@@ -138,9 +111,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
           ),
         ),
         const SizedBox(height: 10),
-
-        // التخصص الطبي للدكتور
-        Text(context.tr('Internal Medicine'),
+        Text(
+          context.tr(specialtyName),
           style: TextStyle(
             fontSize: 15,
             height: 22 / 15,
@@ -148,8 +120,6 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
           ),
         ),
         const SizedBox(height: 8),
-
-        // الجزء ده بيوضح إن الدكتور بيستقبل مرضى جدد
         Container(
           width: 160,
           height: 21,
@@ -158,7 +128,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
             color: AppColors.greenBackground,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Text(context.tr('Accepting new patients'),
+          child: Text(
+            context.tr('Accepting new patients'),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
@@ -170,47 +141,42 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
     );
   }
 
-  // قسم إحصائيات الدكتور
-  // هنا بنعرض عدد سنين الخبرة والتقييم وعدد المرضى
+  // القسم ده بيعرض 3 كروت جنب بعض لإحصائيات الدكتور: الخبرة، التقييم، وعدد المرضى
   Widget _buildStatsSection() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          // كارت عدد سنين الخبرة
           Expanded(
-            child: _StatCard(value: '12 years', label: 'Experience'),
+            child: _StatCard(value: doctor.experience, label: 'Experience'),
           ),
-          SizedBox(width: 10),
-
-          // كارت تقييم الدكتور من المرضى
+          const SizedBox(width: 10),
           Expanded(
-            child: _StatCard(value: '4.9 / 5', label: 'Patient rating'),
+            child: _StatCard(value: doctor.rating, label: 'Patient rating'),
           ),
-          SizedBox(width: 10),
-
-          // كارت عدد المرضى اللي الدكتور عالجهم
+          const SizedBox(width: 10),
           Expanded(
-            child: _StatCard(value: '1,400+', label: 'Patients treated'),
+            child: _StatCard(
+              value: doctor.patientsTreated,
+              label: 'Patients treated',
+            ),
           ),
         ],
       ),
     );
   }
 
-  // قسم النبذة التعريفية عن الدكتور
-  // الدالة دي بتعرض نبذة مختصرة عن خبرة الدكتور وطريقة تقديم الرعاية الطبية
-  Widget _buildAboutSection() {
+  // القسم ده بيعرض نبذة مختصرة عن الدكتور وأسلوبه في العلاج علشان المريض يطمن قبل الحجز
+  Widget _buildAboutSection(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Align(
-        // محاذاة المحتوى ناحية الشمال وفوق
         alignment: AlignmentDirectional.topStart,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // عنوان النبذة التعريفية
-            Text(context.tr('About Dr. Ahmed'),
+            Text(
+              context.tr(doctor.aboutTitle),
               style: TextStyle(
                 fontSize: 18,
                 height: 24 / 18,
@@ -219,9 +185,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
               ),
             ),
             const SizedBox(height: 5),
-
-            // وصف مختصر عن الدكتور والخدمات الطبية اللي بيقدمها
-            Text(context.tr('Compassionate, evidence-based care for adults, with a focus on preventive health and managing long-term conditions.'),
+            Text(
+              context.tr(doctor.aboutBody),
               style: TextStyle(
                 fontSize: 14,
                 height: 19 / 14,
@@ -234,14 +199,10 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
     );
   }
 
-  // كارت المعلومات الإضافية للدكتور
-  // هنا بنعرض المؤهلات العلمية ومكان العيادة وسعر الكشف
-  Widget _buildInfoCardSection() {
+  // الكارت ده بيجمع المؤهلات العلمية ومكان العيادة وسعر الكشف في مكان واحد واضح
+  Widget _buildInfoCardSection(BuildContext context) {
     return Container(
-      // إضافة مسافة خارجية من اليمين والشمال
       margin: const EdgeInsets.symmetric(horizontal: 20),
-
-      // إضافة مسافات داخلية حوالين محتويات الكارت
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 22),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -250,36 +211,31 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
       ),
       child: Column(
         children: [
-          // عرض المؤهلات والشهادات العلمية للدكتور
-          const _InfoRow(
+          _InfoRow(
             icon: Icons.school_outlined,
             label: 'Qualifications',
-            value: 'MD · Board-certified in Internal Medicine',
+            value: doctor.qualification,
           ),
           const SizedBox(height: 14),
-
-          // عرض مكان العيادة داخل المستشفى
           const _InfoRow(
             icon: Icons.location_on_outlined,
             label: 'Clinic',
             value: 'Grand Hospital · Outpatient Clinic',
           ),
           const SizedBox(height: 11),
-
-          // عرض سعر الكشف
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               SizedBox(
                 width: 160,
-                child: Text(context.tr('Consultation fee'),
+                child: Text(
+                  context.tr('Consultation fee'),
                   style: TextStyle(fontSize: 14, color: AppColors.greyText),
                 ),
               ),
-
-              // قيمة الكشف
-              Text(context.tr('400 EGP'),
+              Text(
+                context.tr('${doctor.consultationFee.toInt()} EGP'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -293,7 +249,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
     );
   }
 
-  // زر حجز الموعد أسفل الصفحة
+  // الشريط السفلي الثابت اللي فيه زرار حجز الموعد، ولما المستخدم يضغط عليه بننقله لصفحة اختيار الموعد الموحدة
   Widget _buildBottomBar(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
@@ -305,32 +261,18 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
-          onPressed: () async {
-            try {
-              // إرسال الاسم، المؤهل، سعر الكشف، ومعرف التخصص لسوبا بيز بهدوء
-              await supabase.from('doctors').upsert({
-                'doctor_id': 1,
-                'full_name': 'Dr. Ahmed Gabr',
-                'qualification': 'MD · Board-certified in Internal Medicine',
-                'consultation_fee': 400, // سعر الكشف
-                'specialty_id': 1,      // معرف التخصص
-              });
-            } catch (e) {
-              // في حالة حدوث أي استثناء
-            }
-
-            if (!context.mounted) return;
-
-            // الانتقال لصفحة تحديد الموعد مباشرة بدون أي رسائل
+          // لما المستخدم يضغط على زرار الحجز بننقله لصفحة اختيار الموعد الموحدة
+          onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const SelectAppointment1(),
+                builder: (context) => SelectAppointmentScreen(
+                  doctor: doctor,
+                  specialtyName: specialtyName,
+                ),
               ),
             );
           },
-
-          // التحكم في شكل وألوان زر الحجز
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
@@ -339,10 +281,9 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
               borderRadius: BorderRadius.circular(14),
             ),
           ),
-
-          // النص اللي بيظهر جوه زر الحجز
-          child: Text(context.tr('Book Appointment'),
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          child: Text(
+            context.tr('Book Appointment'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -350,17 +291,13 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen1> {
   }
 }
 
-// كلاس تصميم كارت الإحصائيات
+// كلاس بيعرض كارت إحصائية واحدة للدكتور (الخبرة أو التقييم أو عدد المرضى)
 class _StatCard extends StatelessWidget {
-  // القيمة اللي هتظهر في الكارت
   final String value;
-
-  // اسم الإحصائية اللي هيظهر تحت القيمة
   final String label;
 
   const _StatCard({required this.value, required this.label});
 
-  // الدالة دي مسؤولة عن بناء شكل كارت الإحصائيات
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -370,10 +307,8 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
-        // بنخلي محتويات الكارت في المنتصف
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // عرض القيمة الأساسية للإحصائية
           Text(
             context.tr(value),
             style: TextStyle(
@@ -384,8 +319,6 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-
-          // عرض اسم الإحصائية
           Text(
             context.tr(label),
             style: TextStyle(
@@ -400,15 +333,10 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-// كلاس عرض معلومات الدكتور في شكل صف
+// كلاس بيعرض صف معلومة واحدة بأيقونة وعنوان وقيمة (زي المؤهلات أو مكان العيادة)
 class _InfoRow extends StatelessWidget {
-  // الأيقونة اللي هتظهر جنب المعلومة
   final IconData icon;
-
-  // عنوان المعلومة
   final String label;
-
-  // تفاصيل المعلومة
   final String value;
 
   const _InfoRow({
@@ -417,12 +345,10 @@ class _InfoRow extends StatelessWidget {
     required this.value,
   });
 
-  // الدالة دي مسؤولة عن بناء صف المعلومات
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // الجزء ده بيعرض الأيقونة الخاصة بالمعلومة
         Container(
           width: 36,
           height: 36,
@@ -433,13 +359,10 @@ class _InfoRow extends StatelessWidget {
           child: Icon(icon, size: 20, color: AppColors.primary),
         ),
         const SizedBox(width: 12),
-
-        // Expanded بتخلي النص ياخد المساحة المتاحة
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // عرض عنوان المعلومة
               Text(
                 context.tr(label),
                 style: TextStyle(
@@ -449,8 +372,6 @@ class _InfoRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-
-              // عرض تفاصيل المعلومة
               Text(
                 context.tr(value),
                 style: TextStyle(

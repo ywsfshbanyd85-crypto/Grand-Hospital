@@ -1,27 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:grand_hospital_app/modules/app_localizations.dart';
 import 'package:grand_hospital_app/modules/color.dart';
-import 'package:grand_hospital_app/modules/screens/booking_service/radiology & imaging.dart';
+import 'package:grand_hospital_app/modules/hospital_catalog.dart';
+import 'package:grand_hospital_app/modules/screens/booking_success/booking_success_screen.dart';
 
-// الشاشة دي مسؤولة عن اختيار ميعاد وتاريخ حجز الأشعة والتصوير الطبي
-class BookRadiologyImagingScreen extends StatefulWidget {
-  const BookRadiologyImagingScreen({super.key});
+// الكلاس ده مسؤول عن صفحة الحجز الموحدة للتطبيق كله، وبتتغير أوتوماتيك حسب الدكتور أو الخدمة المختارة
+class SelectAppointmentScreen extends StatefulWidget {
+  // بيانات الدكتور لو المستخدم بيحجز كشف مع دكتور
+  final DoctorModel? doctor;
+  // اسم التخصص الطبي لو الحجز لدكتور
+  final String? specialtyName;
+  // بيانات الخدمة لو المستخدم بيحجز خدمة طبية
+  final ServiceModel? service;
 
+  const SelectAppointmentScreen({
+    super.key,
+    this.doctor,
+    this.specialtyName,
+    this.service,
+  }) : assert(
+         doctor != null || service != null,
+         'Must provide either doctor or service',
+       );
+
+  // ربط الصفحة بكلاس الحالة اللي بيدير اختيار اليوم والساعة
   @override
-  State<BookRadiologyImagingScreen> createState() =>
-      _BookRadiologyImagingScreenState();
+  State<SelectAppointmentScreen> createState() =>
+      _SelectAppointmentScreenState();
 }
 
-// كلاس الحالة اللي بيدير اختيار التاريخ والوقت في صفحة حجز الأشعة
-class _BookRadiologyImagingScreenState
-    extends State<BookRadiologyImagingScreen> {
-  // قائمة الأيام المتاحة للحجز (٧ أيام متتالية)
-  final List<DateTime> _dates = List.generate(
-    7,
-    (i) => DateTime(2026, 11, 2).add(Duration(days: i)),
-  );
+// الكلاس ده بيدير حالة صفحة اختيار الموعد (اليوم المختار والساعة المختارة)
+class _SelectAppointmentScreenState extends State<SelectAppointmentScreen> {
+  // قائمة الأيام المتاحة للحجز (7 أيام متتالية تبدأ من تاريخ اليوم)
+  late final List<DateTime> _dates = List.generate(7, (i) {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day).add(Duration(days: i));
+  });
 
-  // أسماء الأيام والشهور ومؤشر اليوم والوقت المختارين
   static const _weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const _fullWeekDays = [
     'Monday',
@@ -47,8 +62,10 @@ class _BookRadiologyImagingScreenState
     'December',
   ];
 
+  // رقم اليوم المختار في القائمة (0 يعني أول يوم وهو النهارده)
   int _selectedDateIndex = 0;
 
+  // قائمة المواعيد المتاحة للحجز
   final List<String> _times = [
     '9:00 AM',
     '9:30 AM',
@@ -61,15 +78,21 @@ class _BookRadiologyImagingScreenState
     '2:00 PM',
   ];
 
+  // رقم الميعاد المختار في البداية (3 يعني الساعة 10:30 AM)
   int _selectedTimeIndex = 3;
 
+  // بترجع كائن DateTime بتاع اليوم المختار حالياً
   DateTime get _selectedDate => _dates[_selectedDateIndex];
+  // بتحدد هل الحجز ده لخدمة طبية ولا لدكتور
+  bool get _isService => widget.service != null;
 
-  // بناء واجهة اختيار الميعاد وتحديد ألوان الصفحة
+  // الدالة دي بتبني واجهة اختيار الموعد بالكامل
   @override
   Widget build(BuildContext context) {
+    // Scaffold هو الهيكل الأساسي للشاشة
     return Scaffold(
       backgroundColor: AppColors.background,
+      // AppBar ده الشريط العلوي اللي فيه زرار الرجوع وعنوان الصفحة
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
@@ -83,7 +106,8 @@ class _BookRadiologyImagingScreenState
           ),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: Text(context.tr('Select Appointment'),
+        title: Text(
+          context.tr('Select Appointment'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -91,12 +115,15 @@ class _BookRadiologyImagingScreenState
           ),
         ),
       ),
+      // SingleChildScrollView بيخلي الصفحة تتحرك لو الشاشة صغيرة
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
+        // Column بترتب كارت الهدف واختيار اليوم والوقت وملخص الزيارة تحت بعض
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildServiceCard(),
+            // كارت الملخص العلوي بيتغير أوتوماتيك حسب الدكتور أو الخدمة
+            _buildTargetCard(),
             const SizedBox(height: 24),
             _buildDateSection(),
             const SizedBox(height: 24),
@@ -110,8 +137,20 @@ class _BookRadiologyImagingScreenState
     );
   }
 
-  // الكارت اللي بيعرض تفاصيل خدمة الأشعة وسعرها
-  Widget _buildServiceCard() {
+  // الكارت العلوي بيتغير تلقائياً: لو بنحجز خدمة بيعرض بيانات الخدمة، ولو بنحجز دكتور بيعرض بيانات الدكتور
+  Widget _buildTargetCard() {
+    // بنحدد الصورة والعنوان والوصف والسعر حسب نوع الحجز (_isService)
+    final String imagePath =
+        _isService ? widget.service!.imagePath : widget.doctor!.imagePath;
+    final String title =
+        _isService ? widget.service!.serviceName : widget.doctor!.fullName;
+    final String subtitle = _isService
+        ? widget.service!.shortSubtitle
+        : (widget.specialtyName ?? '');
+    final String priceLine = _isService
+        ? widget.service!.priceWithTypeLabel
+        : '${widget.doctor!.consultationFee.toInt()} EGP · In-person consultation';
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -128,12 +167,12 @@ class _BookRadiologyImagingScreenState
               height: 56,
               color: AppColors.cardBackground,
               child: Image.asset(
-                'images/radiology_imaging.jpg',
+                imagePath,
                 width: 56,
                 height: 56,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Icon(
-                  Icons.center_focus_weak,
+                  _isService ? widget.service!.icon : Icons.person_outline,
                   color: AppColors.primary,
                 ),
               ),
@@ -144,7 +183,8 @@ class _BookRadiologyImagingScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.tr('Radiology & Imaging'),
+                Text(
+                  context.tr(title),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -152,11 +192,13 @@ class _BookRadiologyImagingScreenState
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(context.tr('X-ray, ultrasound, CT & MRI'),
+                Text(
+                  context.tr(subtitle),
                   style: TextStyle(fontSize: 14, color: AppColors.greyText),
                 ),
                 const SizedBox(height: 4),
-                Text(context.tr('from 400 EGP · Diagnostic scan'),
+                Text(
+                  context.tr(priceLine),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -171,12 +213,13 @@ class _BookRadiologyImagingScreenState
     );
   }
 
-  // قسم اختيار اليوم من القائمة الأفقية
+  // القسم ده بيعرض اسم الشهر والسنة وقائمة الأيام الأفقية علشان المريض يختار اليوم المناسب
   Widget _buildDateSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.tr('Choose a date'),
+        Text(
+          context.tr('Choose a date'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -196,10 +239,15 @@ class _BookRadiologyImagingScreenState
                 color: AppColors.darkText,
               ),
             ),
-            Icon(context.forwardChevronIcon, color: AppColors.primary, size: 20),
+            Icon(
+              context.forwardChevronIcon,
+              color: AppColors.primary,
+              size: 20,
+            ),
           ],
         ),
         const SizedBox(height: 14),
+        // ListView.separated بتعرض الأيام بالعرض مع مسافة ثابتة بين كل يوم والتاني
         SizedBox(
           height: 92,
           child: ListView.separated(
@@ -209,6 +257,7 @@ class _BookRadiologyImagingScreenState
             itemBuilder: (context, index) {
               final date = _dates[index];
               final isSelected = index == _selectedDateIndex;
+              // لما المريض يضغط على أي يوم، بنحدث _selectedDateIndex بـ setState علشان يتلون بالأزرق وتتحدث المواعيد
               return GestureDetector(
                 onTap: () => setState(() => _selectedDateIndex = index),
                 child: Container(
@@ -249,12 +298,13 @@ class _BookRadiologyImagingScreenState
     );
   }
 
-  // قسم اختيار الوقت المتاح من الشبكة
+  // القسم ده بيعرض شبكة المواعيد المتاحة لليوم المختار علشان المريض يختار الساعة المناسبة
   Widget _buildTimeSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.tr('Available times'),
+        Text(
+          context.tr('Available times'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w500,
@@ -267,6 +317,7 @@ class _BookRadiologyImagingScreenState
           style: TextStyle(fontSize: 13, color: AppColors.greyText),
         ),
         const SizedBox(height: 14),
+        // GridView.builder بترتب المواعيد المتاحة في شبكة من 3 أعمدة
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -305,9 +356,13 @@ class _BookRadiologyImagingScreenState
     );
   }
 
-  // ملخص الزيارة اللي المستخدم اختارها (التاريخ والوقت والمكان)
+  // الكارت ده بيعرض ملخص الحجز اللي المريض اختاره لحد دلوقتي (التاريخ والوقت والمدة والمكان)
   Widget _buildSelectedVisit() {
-            return Container(
+    final String visitFooter = _isService
+        ? widget.service!.visitNote
+        : '30-minute consultation · Outpatient Clinic';
+
+    return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -318,7 +373,8 @@ class _BookRadiologyImagingScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.tr('Your selected visit'),
+          Text(
+            context.tr('Your selected visit'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -327,7 +383,10 @@ class _BookRadiologyImagingScreenState
           ),
           const SizedBox(height: 12),
           Text(
-            context.trSelectedVisitSummary(_selectedDate, _times[_selectedTimeIndex]),
+            context.trSelectedVisitSummary(
+              _selectedDate,
+              _times[_selectedTimeIndex],
+            ),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -335,7 +394,8 @@ class _BookRadiologyImagingScreenState
             ),
           ),
           const SizedBox(height: 12),
-          Text(context.tr('15–40 min scan · Radiology, Ground Floor'),
+          Text(
+            context.tr(visitFooter),
             style: TextStyle(fontSize: 13, color: AppColors.greyText),
           ),
         ],
@@ -343,31 +403,32 @@ class _BookRadiologyImagingScreenState
     );
   }
 
-  // الشريط السفلي اللي فيه زرار المتابعة لتأكيد الحجز
+  // الشريط السفلي الثابت اللي فيه زرار Continue علشان ننتقل لصفحة تأكيد الحجز ونحفظ البيانات
   Widget _buildBottomBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: BoxDecoration(color: AppColors.background),
+      decoration: BoxDecoration(color: AppColors.surface),
       child: SizedBox(
         height: 54,
         child: ElevatedButton(
+          // لما المستخدم يضغط على Continue بنجهز التاريخ والوقت وننقله لصفحة تأكيد الحجز الموحدة
           onPressed: () {
             final dayName = _fullWeekDays[_selectedDate.weekday - 1];
             final monthName = _months[_selectedDate.month - 1];
             final formattedDate =
                 '$dayName, $monthName ${_selectedDate.day}, ${_selectedDate.year}';
             final formattedTime = _times[_selectedTimeIndex];
-            // الجزء ده مسؤول عن تجهيز البيانات والانتقال لصفحة تأكيد الحجز
+
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => const RadiologyBookingSuccessScreen(),
-                settings: RouteSettings(
-                  arguments: {
-                    'service': 'Radiology & Imaging',
-                    'date': formattedDate,
-                    'time': formattedTime,
-                  },
+                builder: (context) => BookingSuccessScreen(
+                  doctor: widget.doctor,
+                  specialtyName: widget.specialtyName,
+                  service: widget.service,
+                  selectedDate: _selectedDate,
+                  bookedDate: formattedDate,
+                  bookedTime: formattedTime,
                 ),
               ),
             );
@@ -380,8 +441,9 @@ class _BookRadiologyImagingScreenState
               borderRadius: BorderRadius.circular(14),
             ),
           ),
-          child: Text(context.tr('Continue'),
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          child: Text(
+            context.tr('Continue'),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
         ),
       ),

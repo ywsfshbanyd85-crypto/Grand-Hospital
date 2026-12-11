@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grand_hospital_app/modules/app_localizations.dart';
 import 'package:grand_hospital_app/modules/color.dart';
+import 'package:grand_hospital_app/modules/hospital_catalog.dart';
 import 'package:grand_hospital_app/modules/notification_service.dart';
+import 'package:grand_hospital_app/modules/screens/doctor_details/doctor_details_screen.dart';
+import 'package:grand_hospital_app/modules/screens/doctors_list/doctors_list_screen.dart';
 import 'package:grand_hospital_app/modules/screens/my%20appointments/my_appointments.dart';
 import 'package:grand_hospital_app/modules/screens/profile/profile.dart';
 import 'package:grand_hospital_app/modules/screens/settings/setting.dart';
 import 'package:grand_hospital_app/modules/screens/specialties/healthcare_services.dart';
 import '../specialties/medical_specialties.dart';
-import '../doctors_list/doctors_list_1.dart';
-import '../doctors_list/doctors_list_2.dart';
-import '../doctors_list/doctors_list_3.dart';
-import '../doctors_list/doctors_list_4.dart';
 
 // الصفحة الرئيسية للتطبيق بعد تسجيل الدخول
 class HomeScreen extends StatefulWidget {
@@ -28,6 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // متغيرات الحالة (رقم التاب واسم المستخدم)
   int _currentIndex = 0;
   String _userName = '';
+  List<SpecialtyModel> _specialties = const [];
+  DoctorModel? _featuredDoctor;
 
   // أول ما الصفحة تفتح بنجهز اسم المستخدم أو نجيبه من الذاكرة
   @override
@@ -37,6 +38,45 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_userName.isEmpty) {
       _fetchUserName();
     }
+    _loadHomeData();
+  }
+
+  // جلب التخصصات والدكتور المميز من Supabase
+  Future<void> _loadHomeData() async {
+    try {
+      final specs = await HospitalCatalog.fetchSpecialties();
+      final doc = await HospitalCatalog.fetchDoctorById(1);
+      if (mounted) {
+        setState(() {
+          _specialties = specs;
+          _featuredDoctor = doc;
+        });
+      }
+    } catch (_) {}
+  }
+
+  // فتح قائمة الدكاترة لتخصص معين بالاعتماد على بيانات Supabase
+  Future<void> _openSpecialtyById(int id, String fallbackName, IconData icon) async {
+    SpecialtyModel? found;
+    for (final s in _specialties) {
+      if (s.specialtyId == id) {
+        found = s;
+        break;
+      }
+    }
+    found ??= SpecialtyModel(
+      specialtyId: id,
+      specialtyName: fallbackName,
+      description: '',
+      icon: icon,
+    );
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DoctorsListScreen(specialty: found!),
+      ),
+    );
   }
 
   // الدالة دي بتجيب اسم المستخدم المحفوظ على الجهاز لو مش متبعت
@@ -531,53 +571,41 @@ class _HomeScreenState extends State<HomeScreen> {
                     context,
                     Icons.medical_services_outlined,
                     context.tr('Internal Medicine'),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DoctorsListScreen1(),
-                        ),
-                      );
-                    },
+                    onTap: () => _openSpecialtyById(
+                      1,
+                      'Internal Medicine',
+                      Icons.medical_services_outlined,
+                    ),
                   ),
                   _buildSpecialty(
                     context,
                     Icons.monitor_heart_outlined,
                     context.tr('Cardiology'),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DoctorsListScreen3(),
-                        ),
-                      );
-                    },
+                    onTap: () => _openSpecialtyById(
+                      3,
+                      'Cardiology',
+                      Icons.monitor_heart_outlined,
+                    ),
                   ),
                   _buildSpecialty(
                     context,
                     Icons.child_care,
                     context.tr('Pediatrics'),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DoctorsListScreen4(),
-                        ),
-                      );
-                    },
+                    onTap: () => _openSpecialtyById(
+                      4,
+                      'Pediatrics',
+                      Icons.child_care,
+                    ),
                   ),
                   _buildSpecialty(
                     context,
                     Icons.psychology_outlined,
                     context.tr('Neurology'),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DoctorsListScreen2(),
-                        ),
-                      );
-                    },
+                    onTap: () => _openSpecialtyById(
+                      2,
+                      'Neurology',
+                      Icons.psychology_outlined,
+                    ),
                   ),
                 ],
               ),
@@ -587,58 +615,76 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildSectionHeader(
                 context.tr('Our doctors'),
                 context.tr('See all'),
-                onTap: () {
+                onTap: () => _openSpecialtyById(
+                  1,
+                  'Internal Medicine',
+                  Icons.medical_services_outlined,
+                ),
+              ),
+              const SizedBox(height: 18),
+              InkWell(
+                onTap: () async {
+                  final doc = _featuredDoctor ??
+                      await HospitalCatalog.fetchDoctorById(1);
+                  if (!context.mounted || doc == null) return;
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const DoctorsListScreen1(),
+                      builder: (context) => DoctorDetailsScreen(
+                        doctor: doc,
+                        specialtyName: 'Internal Medicine',
+                      ),
                     ),
                   );
                 },
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'images/01_Ahmed_Gabr.png',
-                      width: 64,
-                      height: 64,
-                      fit: BoxFit.cover,
+                borderRadius: BorderRadius.circular(12),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        _featuredDoctor?.imagePath ?? 'images/01_Ahmed_Gabr.png',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('Dr. Ahmed Gabr'),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.darkText,
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr(
+                            _featuredDoctor?.fullName ?? 'Dr. Ahmed Gabr',
+                          ),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.darkText,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        context.tr('Internal Medicine'),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.greyText,
+                        const SizedBox(height: 2),
+                        Text(
+                          context.tr('Internal Medicine'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.greyText,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        context.tr('12 years of experience · Available today'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.primary,
+                        const SizedBox(height: 4),
+                        Text(
+                          context.tr(
+                            '${_featuredDoctor?.experience ?? '12 years'} of experience · Available today',
+                          ),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
 
